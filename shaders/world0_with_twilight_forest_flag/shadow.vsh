@@ -287,7 +287,7 @@ void main() {
 	#endif
  	
 
-	if (blockId == BLOCK_WATER) gl_Position.w = -1.0;
+	if (blockId == BLOCK_WATER || IS_TFC_RIVER(blockId)) gl_Position.w = -1.0;
 
   	gl_Position.z /= 6.0;
 }

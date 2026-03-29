@@ -621,6 +621,8 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 
 	// bool isHand = abs(MATERIALS - 0.1) < 0.01;
 	bool isWater = MATERIALS > 0.99;
+	int tfcFlowIndex = int(round((MATERIALS - 1.0) * 1000.0));
+	bool hasDirectionalFlow = tfcFlowIndex >= 1 && tfcFlowIndex <= 16;
 	bool isReflectiveEntity = abs(MATERIALS - 0.2) < 0.01;
 	bool isReflective = abs(MATERIALS - 0.1) < 0.01 || isWater || isReflectiveEntity;
 	bool isEntity = abs(MATERIALS - 0.4) < 0.01 || isReflectiveEntity;
@@ -766,11 +768,42 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 			vec3 playerPos = shadowPlayerPos;
 			vec3 waterPos = playerPos;
 
-			vec3 flowDir = normalize(worldSpaceNormal*10.0) * frameTimeCounter * 2.0 * WATER_WAVE_SPEED;
+			// TFC river water directional flow vectors (XZ plane)
+			// 16 directions at 22.5 degree intervals, matching TFC Flow enum
+			// https://github.com/TerraFirmaCraft/TerraFirmaCraft/blob/1.21.x/src/main/java/net/dries007/tfc/world/river/Flow.java
 			
-			vec2 newPos = worldPos.xy + abs(flowDir.xz);
-			newPos = mix(newPos, worldPos.zy + abs(flowDir.zx), clamp(abs(worldSpaceNormal.x),0.0,1.0));
-			newPos = mix(newPos, worldPos.xz, clamp(abs(worldSpaceNormal.y),0.0,1.0));
+			const vec2 TFC_FLOW_DIRS[17] = vec2[](
+				vec2( 0.0,     0.0),      // 0: NONE
+				vec2( 1.0,     0.0),      // 1: EEE  (East, 0)
+				vec2( 0.9239, -0.3827),   // 2: NEE  (22.5)
+				vec2( 0.7071, -0.7071),   // 3: N_E  (45, Northeast)
+				vec2( 0.3827, -0.9239),   // 4: NNE  (67.5)
+				vec2( 0.0,    -1.0),      // 5: NNN  (North, 90)
+				vec2(-0.3827, -0.9239),   // 6: NNW  (112.5)
+				vec2(-0.7071, -0.7071),   // 7: N_W  (135, Northwest)
+				vec2(-0.9239, -0.3827),   // 8: NWW  (157.5)
+				vec2(-1.0,     0.0),      // 9: WWW  (West, 180)
+				vec2(-0.9239,  0.3827),   // 10: SWW (202.5)
+				vec2(-0.7071,  0.7071),   // 11: S_W (225, Southwest)
+				vec2(-0.3827,  0.9239),   // 12: SSW (247.5)
+				vec2( 0.0,     1.0),      // 13: SSS (South, 270)
+				vec2( 0.3827,  0.9239),   // 14: SSE (292.5)
+				vec2( 0.7071,  0.7071),   // 15: S_E (315, Southeast)
+				vec2( 0.9239,  0.3827)    // 16: SEE (337.5)
+			);
+
+			vec3 flowDir;
+			vec2 newPos;
+			if (hasDirectionalFlow) {
+				vec2 dir = TFC_FLOW_DIRS[tfcFlowIndex];
+				flowDir = vec3(dir.x, 0.0, dir.y) * frameTimeCounter * 2.0 * WATER_WAVE_SPEED;
+				newPos = worldPos.xz + flowDir.xz;
+			} else {
+				flowDir = normalize(worldSpaceNormal*10.0) * frameTimeCounter * 2.0 * WATER_WAVE_SPEED;
+				newPos = worldPos.xy + abs(flowDir.xz);
+				newPos = mix(newPos, worldPos.zy + abs(flowDir.zx), clamp(abs(worldSpaceNormal.x),0.0,1.0));
+				newPos = mix(newPos, worldPos.xz, clamp(abs(worldSpaceNormal.y),0.0,1.0));
+			}
 			waterPos.xy = newPos;
 		
 			waterPos.xyz = getParallaxDisplacement(waterPos, playerPos);

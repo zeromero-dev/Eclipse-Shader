@@ -433,7 +433,7 @@ void main() {
 				Albedo.rgb = mix(Albedo.rgb, aerochrome_color, 0.3);
 			}
 		#endif
-		else if(blockID == BLOCK_WATER || (blockID >= 300 && blockID < 400))
+		else if(blockID == BLOCK_WATER || IS_TFC_RIVER(blockID) || (blockID >= 300 && blockID < 400))
 		{
 		// IR Absorbsive? Dark.
 			Albedo.rgb = mix(Albedo.rgb, vec3(0.01, 0.08, 0.15), 0.5);

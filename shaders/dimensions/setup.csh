@@ -70,6 +70,8 @@ void main() {
             mixWeight = 1.0;
         }
 
+        if (IS_TFC_RIVER(blockId)) mixWeight = 0.8;
+
         switch (blockId) {
             case BLOCK_WATER:
                 mixWeight = 0.8;
