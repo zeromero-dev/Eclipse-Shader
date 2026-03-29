@@ -621,7 +621,7 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 
 	// bool isHand = abs(MATERIALS - 0.1) < 0.01;
 	bool isWater = MATERIALS > 0.99;
-	int tfcFlowIndex = int(round((MATERIALS - 1.0) * 1000.0));
+	int tfcFlowIndex = clamp(int(round((MATERIALS - 1.0) * 1000.0)), 0, 16);
 	bool hasDirectionalFlow = tfcFlowIndex >= 1 && tfcFlowIndex <= 16;
 	bool isReflectiveEntity = abs(MATERIALS - 0.2) < 0.01;
 	bool isReflective = abs(MATERIALS - 0.1) < 0.01 || isWater || isReflectiveEntity;
