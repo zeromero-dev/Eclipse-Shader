@@ -92,7 +92,7 @@ void main() {
             inShipLastFrame = inShipCurrentFrame;
             inShipCurrentFrame = false;
 
-            if(BlockID1 == BLOCK_WATER || BlockID2 == BLOCK_WATER || BlockID3 == BLOCK_WATER) onWaterSurface = true;
+            if(BlockID1 == BLOCK_WATER || BlockID2 == BLOCK_WATER || BlockID3 == BLOCK_WATER || IS_TFC_RIVER(BlockID1) || IS_TFC_RIVER(BlockID2) || IS_TFC_RIVER(BlockID3)) onWaterSurface = true;
 
             if(BlockID1 == ENTITY_BOAT || BlockID2 == ENTITY_BOAT || BlockID3 == ENTITY_BOAT) inBoatCurrentFrame = true;
 

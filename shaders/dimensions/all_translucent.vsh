@@ -143,7 +143,8 @@ void main() {
 		color.a = gl_Color.a;
 	#endif
 
-	bool isWater = mc_Entity.x == 8.0;
+	bool isDirectionalWater = IS_TFC_RIVER(int(mc_Entity.x));
+	bool isWater = mc_Entity.x == 8.0 || isDirectionalWater;
 
 	#if defined PHYSICSMOD_OCEAN_SHADER && defined PHYSICS_OCEAN
     	// basic texture to determine how shallow/far away from the shore the water is
@@ -219,9 +220,12 @@ void main() {
 	#if MC_VERSION > 12111
 	 || mc_Entity.x == 505
 	#endif
-	 
+
 	 ) {
     	mat = 1.0;
+		if(isDirectionalWater) {
+			mat = 1.0 + (mc_Entity.x - float(BLOCK_TFC_RIVER_MIN)) * 0.001;
+		}
   	}
 
 	// translucent entities
